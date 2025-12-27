@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>قانون بويل | علاقة الضغط بالحجم</title>
+  <style>
+    :root{
+      --bg:#0b1020; --card:#121a33; --text:#eef2ff; --muted:#a9b3d6;
+      --accent:#5eead4; --accent2:#60a5fa; --danger:#fb7185;
+    }
+    body{
+      margin:0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial;
+      background: radial-gradient(1200px 700px at 70% 10%, #18234a 0%, var(--bg) 60%);
+      color:var(--text);
+    }
+    .wrap{max-width:1100px;margin:28px auto;padding:0 16px;}
+    header{
+      display:flex; gap:14px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+    h1{font-size:22px;margin:0}
+    .subtitle{color:var(--muted); margin-top:6px; font-size:14px; line-height:1.6}
+    .grid{
+      display:grid; grid-template-columns: 360px 1fr; gap:16px;
+    }
+    @media (max-width: 900px){
+      .grid{grid-template-columns:1fr;}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border:1px solid rgba(255,255,255,0.12);
+      border-radius:16px; padding:14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .row{display:grid; grid-template-columns: 1fr auto; gap:10px; align-items:center; margin:12px 0;}
+    label{color:var(--muted); font-size:13px;}
+    input[type="range"]{width:100%;}
+    input[type="number"]{
+      width:110px; padding:8px 10px; border-radius:10px;
+      border:1px solid rgba(255,255,255,0.15);
+      background: rgba(0,0,0,0.25); color:var(--text);
+      outline:none;
+    }
+    .pill{
+      display:inline-flex; gap:10px; align-items:center; flex-wrap:wrap;
+      background: rgba(0,0,0,0.18); border:1px solid rgba(255,255,255,0.12);
+      border-radius:999px; padding:10px 12px; margin-top:8px;
+      color:var(--muted); font-size:13px;
+    }
+    .pill b{color:var(--text);}
+    .kbox{
+      display:grid; grid-template-columns: 1fr; gap:10px; margin-top:10px;
+      background: rgba(0,0,0,0.18); border:1px solid rgba(255,255,255,0.12);
+      border-radius:14px; padding:12px;
+    }
+    .big{
+      font-size:18px; line-height:1.5;
+    }
+    .big span{color:var(--accent); font-weight:700;}
+    .warn{
+      color: #ffd38a; font-size:12.5px; line-height:1.6;
+    }
+    canvas{
+      width:100%; height:420px; display:block;
+      background: rgba(0,0,0,0.20);
+      border:1px solid rgba(255,255,255,0.12);
+      border-radius:14px;
+    }
+    .footerNote{color:var(--muted); font-size:12.5px; line-height:1.7; margin-top:10px}
+    .btnrow{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;}
+    button{
+      cursor:pointer; border:1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06); color:var(--text);
+      padding:10px 12px; border-radius:12px; font-weight:600;
+    }
+    button:hover{background: rgba(255,255,255,0.10);}
+    .ghost{color:var(--muted); font-weight:500;}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>قانون بويل: العلاقة بين الضغط والحجم</h1>
+        <div class="subtitle">
+          عند ثبوت درجة الحرارة وكمية الغاز: <span class="mono">P × V = ثابت</span>، لذا كلما قلَّ الحجم زاد الضغط والعكس.
+        </div>
+        <div class="pill">
+          <span>المعادلة:</span>
+          <b class="mono">P₂ = (P₁ × V₁) / V₂</b>
+          <span class="ghost">| جرّب تغيير الحجم وشاهد الضغط والقيمة الثابتة</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2 style="margin:0;font-size:16px;">التحكم</h2>
+
+        <div class="row">
+          <label for="p1">الضغط الابتدائي P₁ (مثال: kPa أو atm)</label>
+          <input id="p1" type="number" step="0.1" value="100" min="0.1" />
+        </div>
+
+        <div class="row">
+          <label for="v1">الحجم الابتدائي V₁ (مثال: L أو m³)</label>
+          <input id="v1" type="number" step="0.1" value="2" min="0.1" />
+        </div>
+
+        <div class="row" style="grid-template-columns:1fr;">
+          <label for="v2">الحجم الجديد V₂ (اسحب)</label>
+          <input id="v2" type="range" min="0.5" max="10" step="0.1" value="2" />
+          <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px;">
+            <span>0.5</span><span>10</span>
+          </div>
+        </div>
+
+        <div class="kbox">
+          <div class="big">الحجم الجديد: <span id="v2out">2.0</span></div>
+          <div class="big">الضغط الناتج P₂: <span id="p2out">100.0</span></div>
+          <div class="big">الثابت k = P×V: <span id="kout">200.0</span></div>
+        </div>
+
+        <div class="btnrow">
+          <button id="reset">إعادة ضبط</button>
+          <button id="swap">اجعل (P₂,V₂) هي البداية</button>
+        </div>
+
+        <div class="footerNote">
+          ملاحظات (لمن يحب الدقة بدل الدراما):
+          <ul style="margin:8px 0 0; padding-right:18px;">
+            <li>استخدم <b>ضغطًا مطلقًا</b> وليس “قياسي/عداد” إذا بتكون النتائج علمية تمامًا.</li>
+            <li>القانون أدق للغازات المثالية وعند ضغوط منخفضة نسبيًا.  [oai_citation:1‡Encyclopedia Britannica](https://www.britannica.com/science/Boyles-law?utm_source=chatgpt.com)</li>
+            <li>لا تخلط وحداتك: إذا P بالكيلوباسكال فخليها كلها كذا، والحجم بوحدة واحدة.</li>
+          </ul>
+        </div>
+
+        <div class="warn">
+          إذا طلعت لك قيم “غريبة”، غالبًا لأنك أدخلت ضغط/حجم قريب من الصفر. الرياضيات أحيانًا تكون وقحة.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0;font-size:16px;">الرسم البياني (P مقابل V)</h2>
+        <p style="margin:8px 0 12px;color:var(--muted);font-size:13px;line-height:1.6;">
+          المنحنى يوضح <b>التناسب العكسي</b>. النقطة المضيئة هي حالتك الحالية.
+          مصادر موثوقة لقراءة النظرية: خان أكاديمي وLibreTexts وبريتانيكا.  [oai_citation:2‡Khan Academy](https://www.khanacademy.org/science/physical-chemistry-essentials/x98cdf762ed888601%3Agaseous-state/x98cdf762ed888601%3Agas-laws/v/boyles-law?utm_source=chatgpt.com)
+        </p>
+
+        <canvas id="plot" width="900" height="420" aria-label="Plot"></canvas>
+
+        <div class="footerNote">
+          تلميح تعليمي: عند مضاعفة الحجم تقريبًا، يجب أن ينخفض الضغط إلى النصف تقريبًا (إذا كل شيء ثابت).
+          هذا هو جوهر قانون بويل.  [oai_citation:3‡Khan Academy](https://www.khanacademy.org/science/physical-chemistry-essentials/x98cdf762ed888601%3Agaseous-state/x98cdf762ed888601%3Agas-laws/v/boyles-law?utm_source=chatgpt.com)
+        </div>
+      </section>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const p1El = document.getElementById('p1');
+  const v1El = document.getElementById('v1');
+  const v2El = document.getElementById('v2');
+
+  const v2out = document.getElementById('v2out');
+  const p2out = document.getElementById('p2out');
+  const kout  = document.getElementById('kout');
+
+  const resetBtn = document.getElementById('reset');
+  const swapBtn  = document.getElementById('swap');
+
+  const canvas = document.getElementById('plot');
+  const ctx = canvas.getContext('2d');
+
+  // Helpers
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const fmt = (x) => (Number.isFinite(x) ? x.toFixed(1) : '—');
+
+  function getState() {
+    const P1 = Math.max(0.0001, Number(p1El.value) || 0);
+    const V1 = Math.max(0.0001, Number(v1El.value) || 0);
+    const V2 = Math.max(0.0001, Number(v2El.value) || 0);
+    const k  = P1 * V1;
+    const P2 = k / V2;
+    return { P1, V1, V2, k, P2 };
+  }
+
+  function syncUI() {
+    const { V2, P2, k } = getState();
+    v2out.textContent = fmt(V2);
+    p2out.textContent = fmt(P2);
+    kout.textContent  = fmt(k);
+  }
+
+  // Plot
+  function draw() {
+    const { V2, P2, k } = getState();
+
+    // Adjust for high DPI
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = canvas.clientWidth;
+    const cssH = canvas.clientHeight;
+    canvas.width  = Math.floor(cssW * dpr);
+    canvas.height = Math.floor(cssH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const W = cssW, H = cssH;
+    const pad = 46;
+
+    // Determine plotting range
+    const vMin = Number(v2El.min);
+    const vMax = Number(v2El.max);
+
+    // Pressure range based on curve endpoints
+    const pAtMinV = k / Math.max(0.0001, vMin);
+    const pAtMaxV = k / Math.max(0.0001, vMax);
+
+    // Make a nice y-range
+    const yMax = Math.max(P2, pAtMinV) * 1.10;
+    const yMin = Math.max(0, Math.min(P2, pAtMaxV) * 0.00); // start at 0 for clarity
+
+    // Background
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = "rgba(0,0,0,0.08)";
+    ctx.fillRect(0,0,W,H);
+
+    // Axes
+    ctx.strokeStyle = "rgba(255,255,255,0.25)";
+    ctx.lineWidth = 1;
+
+    // X axis
+    ctx.beginPath();
+    ctx.moveTo(pad, H - pad);
+    ctx.lineTo(W - pad, H - pad);
+    ctx.stroke();
+
+    // Y axis
+    ctx.beginPath();
+    ctx.moveTo(pad, H - pad);
+    ctx.lineTo(pad, pad);
+    ctx.stroke();
+
+    // Grid & ticks
+    ctx.fillStyle = "rgba(255,255,255,0.70)";
+    ctx.font = "12px system-ui, -apple-system, Segoe UI, Tahoma, Arial";
+
+    const ticks = 5;
+    for (let i=0;i<=ticks;i++){
+      const t = i/ticks;
+
+      // vertical grid (x)
+      const x = pad + t*(W - 2*pad);
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.beginPath();
+      ctx.moveTo(x, pad);
+      ctx.lineTo(x, H - pad);
+      ctx.stroke();
+
+      const v = vMin + t*(vMax - vMin);
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      ctx.fillText(v.toFixed(1), x - 10, H - pad + 20);
+
+      // horizontal grid (y)
+      const y = (H - pad) - t*(H - 2*pad);
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.beginPath();
+      ctx.moveTo(pad, y);
+      ctx.lineTo(W - pad, y);
+      ctx.stroke();
+
+      const p = yMin + t*(yMax - yMin);
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      ctx.fillText(p.toFixed(0), 8, y + 4);
+    }
+
+    // Labels
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillText("الحجم V", W - pad - 40, H - 10);
+    ctx.save();
+    ctx.translate(14, pad + 20);
+    ctx.rotate(-Math.PI/2);
+    ctx.fillText("الضغط P", 0, 0);
+    ctx.restore();
+
+    // Curve: P = k / V
+    function xFromV(v){
+      const t = (v - vMin) / (vMax - vMin);
+      return pad + t*(W - 2*pad);
+    }
+    function yFromP(p){
+      const t = (p - yMin) / (yMax - yMin);
+      return (H - pad) - t*(H - 2*pad);
+    }
+
+    ctx.strokeStyle = "rgba(94,234,212,0.85)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const steps = 240;
+    for (let i=0;i<=steps;i++){
+      const v = vMin + (i/steps)*(vMax - vMin);
+      const p = k / Math.max(0.0001, v);
+      const x = xFromV(v);
+      const y = yFromP(p);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+
+    // Current point
+    const px = xFromV(V2);
+    const py = yFromP(P2);
+
+    // Halo
+    ctx.fillStyle = "rgba(96,165,250,0.22)";
+    ctx.beginPath();
+    ctx.arc(px, py, 14, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(96,165,250,0.95)";
+    ctx.beginPath();
+    ctx.arc(px, py, 6, 0, Math.PI*2);
+    ctx.fill();
+
+    // Tooltip
+    const tip = `V=${V2.toFixed(1)} ، P=${P2.toFixed(1)}`;
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    const tw = ctx.measureText(tip).width;
+    const bx = clamp(px - tw/2 - 10, pad, W - pad - tw - 20);
+    const by = clamp(py - 36, pad, H - pad - 30);
+    roundRect(ctx, bx, by, tw + 20, 24, 10);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.fillText(tip, bx + 10, by + 17);
+  }
+
+  function roundRect(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x+r, y);
+    ctx.arcTo(x+w, y, x+w, y+h, r);
+    ctx.arcTo(x+w, y+h, x, y+h, r);
+    ctx.arcTo(x, y+h, x, y, r);
+    ctx.arcTo(x, y, x+w, y, r);
+    ctx.closePath();
+  }
+
+  function update() {
+    // keep inputs sane
+    p1El.value = String(Math.max(0.1, Number(p1El.value) || 0.1));
+    v1El.value = String(Math.max(0.1, Number(v1El.value) || 0.1));
+    v2El.value = String(Math.max(0.1, Number(v2El.value) || 0.1));
+
+    syncUI();
+    draw();
+  }
+
+  // Events
+  [p1El, v1El].forEach(el => el.addEventListener('input', update));
+  v2El.addEventListener('input', update);
+
+  resetBtn.addEventListener('click', () => {
+    p1El.value = 100;
+    v1El.value = 2;
+    v2El.value = 2;
+    update();
+  });
+
+  swapBtn.addEventListener('click', () => {
+    const { P2, V2 } = getState();
+    p1El.value = P2.toFixed(2);
+    v1El.value = V2.toFixed(2);
+    update();
+  });
+
+  window.addEventListener('resize', draw);
+
+  // Init
+  update();
+})();
+</script>
+</body>
+</html>
